@@ -34,7 +34,7 @@
   },
   "homepage": "https://github.com/haan/Lightbot#readme",
   "overrides": {
-    "minimatch": "^11.0.4",
+    "minimatch": "^11.0.10",
     "rimraf": {
       "glob": "^14.0.3"
     }
