@@ -108,6 +108,20 @@ For deployment to a web server, run `npm run build:web` and serve `dist-web/`.
 This build uses separate JavaScript and CSS assets and is intended to be served
 over HTTP(S).
 
+Music is loaded only when the player enables sound. Muted navigation remembers
+the selected track without loading it. The MP3 filenames include the first 12
+hexadecimal characters of their SHA-256 hash; replacing a track requires renaming
+it with its new hash and updating the URLs in `lightbot.view.canvas.ui.media.js`.
+The tests verify that these hashes match the files.
+
+Deploy the generated `.htaccess` alongside the web build. On Apache with
+`mod_headers` enabled and `AllowOverride FileInfo` permitted, it gives versioned
+music a one-year immutable cache lifetime. Other servers need the equivalent
+`Cache-Control: public, max-age=31536000, immutable` rule for those filenames.
+Retain previous music files during deployments so already-open games can still
+request their original URLs, including `menu.mp3` and `game.mp3` on the first
+upgrade to versioned filenames.
+
 Run the code checks with:
 
 ```bash

@@ -4,9 +4,10 @@ export function createMedia() {
     audioEl: null,
     videoEl: null,
     _currentAudio: null,
+    _loadedAudio: null,
     audio: {
-      menu: "media/audio/menu.mp3",
-      game: "media/audio/game.mp3"
+      menu: "media/audio/menu.c547c34c9371.mp3",
+      game: "media/audio/game.5b5289813ef9.mp3"
     },
     video: [
       {webm: "media/video/goal.webm", mp4: "media/video/goal.mp4"},
@@ -39,17 +40,21 @@ export function createMedia() {
     _tryPlayAudio: function () {
       if (!this.audioEl) return;
       if (!this.audioEnabled) return;
+      if (!this._currentAudio) return;
+
+      // Assign a source only after sound is enabled. Muted navigation merely
+      // remembers the desired track; enabling sound loads the current screen's music.
+      if (this._loadedAudio !== this._currentAudio) {
+        this._loadedAudio = this._currentAudio;
+        this.audioEl.src = this.audio[this._currentAudio];
+        this.audioEl.load();
+      }
 
       var p = this.audioEl.play();
       if (p && typeof p.catch === "function") p.catch(function () { });
     },
     _setAudio: function (key) {
-      if (!this.audioEl) return;
-      if (this._currentAudio === key) return;
-
       this._currentAudio = key;
-      this.audioEl.src = this.audio[key];
-      this.audioEl.load();
     },
     playMenuAudio: function() {
       this._setAudio("menu");

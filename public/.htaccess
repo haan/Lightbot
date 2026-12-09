@@ -9,3 +9,10 @@ AddType video/mp4 mp4
 AddType video/mp4 m4v
 AddType video/webm webm
 AddType video/webm webmv
+
+# Only content-versioned music receives a long freshness lifetime.
+<IfModule mod_headers.c>
+  <FilesMatch "^(menu|game)\.[0-9a-f]{12}\.mp3$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>
