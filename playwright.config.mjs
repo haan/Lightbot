@@ -26,7 +26,9 @@ export default defineConfig({
     { name: 'firefox-touch', use: { browserName: 'firefox', viewport: { width: 390, height: 844 }, hasTouch: true } },
   ],
   webServer: {
-    command: 'npm run dev -- --host 127.0.0.1 --port 4175 --strictPort',
+    // Vite 8.4 locks a project to one dev process by default. Tests use their
+    // own fixed port so they can run alongside the developer's usual server.
+    command: 'npm run dev -- --host 127.0.0.1 --port 4175 --strictPort --bypass-lock',
     url: 'http://127.0.0.1:4175',
     reuseExistingServer: !process.env.CI,
   },
