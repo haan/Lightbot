@@ -4,7 +4,7 @@ export function canvasView(app, canvas) {
   var lightBot = app;
   // set the rendering context
   lightBot.ctx = canvas.getContext('2d');
-  // Keep world coordinates fixed while giving the canvas enough physical pixels.
+  // Projection/world coordinates stay fixed; the drawing surface follows its container.
   var sceneWidth = canvas.width;
   var sceneHeight = canvas.height;
 
@@ -79,7 +79,7 @@ export function canvasView(app, canvas) {
 
     // The CSS surface follows the selected theme; the transparent canvas only draws the puzzle.
     if (!lightBot.map.getMapRef()) return;
-    if (framedMap !== lightBot.map.getMapRef()) {
+    if (!frame || framedMap !== lightBot.map.getMapRef()) {
       framedMap = lightBot.map.getMapRef();
       frame = getMapFrame(lightBot.map, lightBot.projection, sceneWidth, sceneHeight);
     }
@@ -186,6 +186,35 @@ export function canvasView(app, canvas) {
   lightBot.step = step;
   lightBot.draw = draw;
 
+  function resize(width, height) {
+    // Hidden screens report zero. Retain the last valid frame until they are shown.
+    if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+    if (sceneWidth !== width || sceneHeight !== height) {
+      sceneWidth = width;
+      sceneHeight = height;
+      frame = null;
+    }
+    // Resizing also redraws a paused game, without advancing the simulation.
+    draw();
+  }
+
+  function resizeToContainer() {
+    if (!canvas.parentElement) return;
+    var rect = canvas.parentElement.getBoundingClientRect();
+    resize(rect.width, rect.height);
+  }
+
+  var resizeObserver = null;
+  if (canvas.parentElement && typeof ResizeObserver !== 'undefined') {
+    resizeObserver = new ResizeObserver(function (entries) {
+      var rect = entries[0] && entries[0].contentRect;
+      if (rect) resize(rect.width, rect.height);
+    });
+    resizeObserver.observe(canvas.parentElement);
+  }
+  // A device-pixel-ratio change can happen without a change in CSS dimensions.
+  if (window.addEventListener) window.addEventListener('resize', resizeToContainer);
+
   function stop() {
     if (renderTimer == null) return;
     window.clearInterval(renderTimer);
@@ -194,11 +223,18 @@ export function canvasView(app, canvas) {
 
   function start() {
     if (renderTimer != null) return;
+    resizeToContainer();
     renderTimer = window.setInterval(update, fpsDelay);
   }
 
   return {
     stop: stop,
-    start: start
+    start: start,
+    resize: resize,
+    destroy: function () {
+      stop();
+      if (resizeObserver) resizeObserver.disconnect();
+      if (window.removeEventListener) window.removeEventListener('resize', resizeToContainer);
+    }
   };
 };

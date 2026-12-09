@@ -87,7 +87,7 @@ export const LIGHTBOT_TRANSLATIONS_EN = {
     },
     "howTo": {
       "title": "How to play the game",
-      "content": "Click an instruction to add it to the end of your program, or drag it to the desired position, including inside a Repeat block. Drag instructions to rearrange them.\nClick Run to execute your program. The same button changes to Pause, then Resume, so you can pause and continue without losing your place. Use the separate Reset button to return the robot and lights to their starting state and edit your program. Reset keeps your instructions. When execution finishes, Run again restarts your program from the beginning."
+      "content": "Click an instruction to add it to the end of your program, or drag it to the desired position, including inside a Repeat block. Drag instructions to rearrange them.\nClick Run to execute your program. The same button changes to Pause, then Resume, so you can pause and continue without losing your place. Use the separate Reset button to return the robot and lights to their starting state and edit your program. Reset keeps your instructions. When execution finishes, Run again restarts your program from the beginning.\nOn a touch screen, hold a palette command briefly to drag it into a Repeat. Hold the dotted grip to move an existing instruction. Swipe elsewhere in the program to scroll."
     },
     "objects": {
       "title": "Game objects",
@@ -126,6 +126,9 @@ export const LIGHTBOT_TRANSLATIONS_EN = {
     }
   },
   "gameScreen": {
+    "touchHint": "Tap to add · Hold ⠿ to move",
+    "dragInstruction": "Hold and drag to move this instruction",
+    "speedButton": "Speed",
     "decreaseRepeat": "Decrease repeat count",
     "increaseRepeat": "Increase repeat count",
     "status": { "running": "Running…", "paused": "Paused", "finished": "Finished" },

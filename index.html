@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Lightbot v1.5.0</title>
   <link rel="shortcut icon" href="img/favicon.ico" />
   <script>
@@ -19,17 +19,19 @@
   <!-- lightbot:entry:end -->
 </head>
 
-<body class="min-h-screen bg-base-200 text-base-content flex items-center justify-center">
+<body class="lb-page bg-base-200 text-base-content">
   <div id="audioContainer">
     <audio id="audioPlayer" preload="auto"></audio>
   </div>
 
-  <div id="lightbot" class="relative w-[980px] h-[740px] shrink-0">
+  <div id="lightbot">
 
     <div id="welcomeScreen"
-      class="lb-screen absolute top-5 inset-x-0 bottom-4 rounded-box shadow overflow-hidden bg-no-repeat bg-cover"
-      style="background-image: url('img/welcome_screen_bg.png');">
+      class="lb-screen rounded-box shadow">
       <h1 class="sr-only">Lightbot</h1>
+      <div class="welcome-art" aria-hidden="true">
+        <img src="img/welcome_screen_bg.png" alt="" width="980" height="700" />
+      </div>
       <div class="welcome-panel">
         <button class="welcome-button levelSelectButton welcome-start">
           <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="fill-current">
@@ -38,6 +40,7 @@
           <span data-i18n="welcomeScreen.start"></span>
         </button>
         <div class="welcome-tools">
+          <div class="welcome-actions">
           <button class="welcome-button helpButton">
             <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" >
               <path fill-rule="evenodd"
@@ -69,6 +72,8 @@
             </svg>
             <span class="sr-only" data-i18n="welcomeScreen.sound"></span>
           </button>
+          </div>
+          <div class="welcome-preferences">
           <label for="languageSelect" class="sr-only" data-i18n="welcomeScreen.language"></label>
           <select id="languageSelect" class="welcome-select"
             data-i18n-title="welcomeScreen.language" title="Language">
@@ -110,6 +115,7 @@
             <option value="coffee">coffee</option>
             <option value="winter">winter</option>
           </select>
+          </div>
         </div>
       </div>
       <div id="credits" class="welcome-credits">
@@ -122,7 +128,7 @@
     </div>
 
     <div id="achievementsScreen"
-      class="lb-screen hidden absolute top-5 inset-x-0 bottom-4 rounded-box shadow lb-menu-screen"
+      class="lb-screen hidden rounded-box shadow lb-menu-screen"
       aria-labelledby="achievementsTitle">
       <div class="lb-menu-shell">
         <header class="lb-menu-header">
@@ -145,7 +151,7 @@
       </div>
     </div>
 
-    <div id="helpScreen" class="lb-screen hidden absolute top-5 inset-x-0 bottom-4 rounded-box shadow lb-menu-screen"
+    <div id="helpScreen" class="lb-screen hidden rounded-box shadow lb-menu-screen"
       aria-labelledby="helpTitle">
       <div class="lb-menu-shell">
         <header class="lb-menu-header">
@@ -157,6 +163,10 @@
             <span data-i18n="helpScreen.mainMenu"></span>
           </button>
         </header>
+        <div class="help-mobile-topics">
+          <label for="helpTopicSelect" data-i18n="helpScreen.topicsTitle"></label>
+          <select id="helpTopicSelect" class="welcome-select"></select>
+        </div>
         <div class="help-layout">
           <div id="helpTopics" class="help-topics" role="group" aria-labelledby="helpTopicsTitle">
             <h2 id="helpTopicsTitle" data-i18n="helpScreen.topicsTitle"></h2>
@@ -247,7 +257,7 @@
     </div>
 
     <div id="levelSelectScreen"
-      class="lb-screen hidden absolute top-5 inset-x-0 bottom-4 rounded-box shadow lb-menu-screen"
+      class="lb-screen hidden rounded-box shadow lb-menu-screen"
       aria-labelledby="levelSelectTitle">
       <div class="lb-menu-shell">
         <header class="lb-menu-header">
@@ -266,7 +276,7 @@
       </div>
     </div>
 
-    <div id="gameScreen" class="lb-screen hidden absolute top-5 inset-x-0 bottom-4 rounded-box bg-base-100 game-screen">
+    <div id="gameScreen" class="lb-screen hidden rounded-box bg-base-100 game-screen">
       <div class="game-layout">
         <section class="game-board" aria-labelledby="gameLevelTitle">
           <header class="game-board-header">
@@ -299,14 +309,16 @@
           <div id="instructionsContainer">
             <header class="game-palette-header">
               <h2 data-i18n="instructions.title"></h2>
-              <p class="game-hint" data-i18n="gameScreen.addHint"></p>
+              <p class="game-hint game-mouse-hint" data-i18n="gameScreen.addHint"></p>
+              <p class="game-hint game-touch-hint" data-i18n="gameScreen.touchHint"></p>
             </header>
             <ul class="command-palette">
                   <li class="lb-instruction">
                     <p class="walk lb-instruction-row" tabindex="0" role="button" data-i18n-title="instructions.walk">
+                      <span class="lb-drag-handle" aria-hidden="true" data-i18n-title="gameScreen.dragInstruction">⠿</span>
                       <svg class="instruction-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 20V4m-6 6 6-6 6 6" /></svg>
                       <span class="lb-instruction-label" data-i18n="gameScreen.commands.walk"></span>
-                      <button type="button" class="lb-instruction-delete btn btn-ghost btn-xs btn-square"
+                      <button type="button" class="lb-instruction-delete"
                         data-i18n-title="gameScreen.remove" title="Remove">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="size-4 fill-current">
                           <path
@@ -317,9 +329,10 @@
                   </li>
                   <li class="lb-instruction">
                     <p class="turnRight lb-instruction-row" tabindex="0" role="button" data-i18n-title="instructions.turnRight">
+                      <span class="lb-drag-handle" aria-hidden="true" data-i18n-title="gameScreen.dragInstruction">⠿</span>
                       <svg class="instruction-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 20v-8a5 5 0 0 1 5-5h10m-5-5 5 5-5 5" /></svg>
                       <span class="lb-instruction-label" data-i18n="gameScreen.commands.turnRight"></span>
-                      <button type="button" class="lb-instruction-delete btn btn-ghost btn-xs btn-square"
+                      <button type="button" class="lb-instruction-delete"
                         data-i18n-title="gameScreen.remove" title="Remove">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="size-4 fill-current">
                           <path
@@ -330,9 +343,10 @@
                   </li>
                   <li class="lb-instruction">
                     <p class="turnLeft lb-instruction-row" tabindex="0" role="button" data-i18n-title="instructions.turnLeft">
+                      <span class="lb-drag-handle" aria-hidden="true" data-i18n-title="gameScreen.dragInstruction">⠿</span>
                       <svg class="instruction-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M19 20v-8a5 5 0 0 0-5-5H4m5-5L4 7l5 5" /></svg>
                       <span class="lb-instruction-label" data-i18n="gameScreen.commands.turnLeft"></span>
-                      <button type="button" class="lb-instruction-delete btn btn-ghost btn-xs btn-square"
+                      <button type="button" class="lb-instruction-delete"
                         data-i18n-title="gameScreen.remove" title="Remove">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="size-4 fill-current">
                           <path
@@ -343,9 +357,10 @@
                   </li>
                   <li class="lb-instruction">
                     <p class="jump lb-instruction-row" tabindex="0" role="button" data-i18n-title="instructions.jump">
+                      <span class="lb-drag-handle" aria-hidden="true" data-i18n-title="gameScreen.dragInstruction">⠿</span>
                       <svg class="instruction-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 18v-6a7 7 0 0 1 14 0v6m-4-4 4 4 4-4" /></svg>
                       <span class="lb-instruction-label" data-i18n="instructions.jump"></span>
-                      <button type="button" class="lb-instruction-delete btn btn-ghost btn-xs btn-square"
+                      <button type="button" class="lb-instruction-delete"
                         data-i18n-title="gameScreen.remove" title="Remove">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="size-4 fill-current">
                           <path
@@ -356,9 +371,10 @@
                   </li>
                   <li class="lb-instruction">
                     <p class="light lb-instruction-row" tabindex="0" role="button" data-i18n-title="instructions.light">
+                      <span class="lb-drag-handle" aria-hidden="true" data-i18n-title="gameScreen.dragInstruction">⠿</span>
                       <svg class="instruction-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="m13 2-9 12h7l-1 8 10-12h-7z" /></svg>
                       <span class="lb-instruction-label" data-i18n="instructions.light"></span>
-                      <button type="button" class="lb-instruction-delete btn btn-ghost btn-xs btn-square"
+                      <button type="button" class="lb-instruction-delete"
                         data-i18n-title="gameScreen.remove" title="Remove">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="size-4 fill-current">
                           <path
@@ -369,21 +385,22 @@
                   </li>
                   <li class="lb-instruction">
                     <p class="repeat lb-instruction-row" tabindex="0" role="button" data-i18n-title="instructions.repeat.label">
+                      <span class="lb-drag-handle" aria-hidden="true" data-i18n-title="gameScreen.dragInstruction">⠿</span>
                       <svg class="instruction-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="m17 3 4 4-4 4M3 11V9a2 2 0 0 1 2-2h16M7 21l-4-4 4-4m14 0v2a2 2 0 0 1-2 2H3" /></svg>
-                      <span class="lb-repeat-left flex items-center gap-2">
+                      <span class="lb-repeat-left">
                         <span class="lb-instruction-label" data-i18n="instructions.repeat.label"></span>
                         <span class="lb-repeat-count">
                           <button type="button" data-repeat-step="-1" data-i18n-title="gameScreen.decreaseRepeat">
                             <span aria-hidden="true">−</span><span class="sr-only" data-i18n="gameScreen.decreaseRepeat"></span>
                           </button>
-                          <input type="number" min="1" max="99" step="1" value="2"
+                          <input type="number" inputmode="numeric" min="1" max="99" step="1" value="2"
                             class="lb-repeat-value" data-i18n-title="instructions.repeat.label" />
                           <button type="button" data-repeat-step="1" data-i18n-title="gameScreen.increaseRepeat">
                             <span aria-hidden="true">+</span><span class="sr-only" data-i18n="gameScreen.increaseRepeat"></span>
                           </button>
                         </span>
                       </span>
-                      <button type="button" class="lb-instruction-delete btn btn-ghost btn-xs btn-square"
+                      <button type="button" class="lb-instruction-delete"
                         data-i18n-title="gameScreen.remove" title="Remove">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="size-4 fill-current">
                           <path
@@ -393,7 +410,7 @@
                     </p>
                     <div class="lb-repeat-body droppable">
                       <div class="lb-repeat-body-inner">
-                        <ul class="space-y-2"></ul>
+                        <ul></ul>
                       </div>
                     </div>
                   </li>
@@ -434,9 +451,12 @@
                   <svg class="size-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10a9 9 0 1 1 2 8M3 3v7h7" /></svg>
                   <span class="sr-only" data-i18n="gameScreen.reset"></span>
                 </button>
-                <div id="speedControl">
-                  <label for="speedSlider" data-i18n="gameScreen.speed"></label>
-                  <input id="speedSlider" type="range" min="0.5" max="3.0" step="0.01" value="2" class="range range-xs range-primary" />
+                <div class="game-speed">
+                  <button id="speedButton" type="button" class="lb-button" aria-expanded="false" aria-controls="speedControl" data-i18n="gameScreen.speedButton"></button>
+                  <div id="speedControl">
+                    <label for="speedSlider" data-i18n="gameScreen.speed"></label>
+                    <input id="speedSlider" type="range" min="0.5" max="3.0" step="0.01" value="2" class="range range-xs range-primary" />
+                  </div>
                 </div>
               </div>
         </aside>

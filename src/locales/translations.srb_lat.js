@@ -88,7 +88,7 @@ export const LIGHTBOT_TRANSLATIONS_SRB_LAT = {
     },
     "howTo": {
       "title": "Kako se igra",
-      "content": "Klikni na instrukciju da je dodaš na kraj programa ili je prevuci na željeno mesto, uključujući i unutar bloka Ponovi. Prevlačenjem instrukcija menjaš njihov redosled.\nKlikni na Pokreni da izvršiš program. Isto dugme se zatim menja u Pauza, pa u Nastavi, tako da možeš da pauziraš i nastaviš bez gubljenja mesta. Koristi posebno dugme Resetuj da vratiš robota i svetla u početno stanje i izmeniš program. Resetovanje čuva tvoje instrukcije. Kada se izvršavanje završi, ponovni klik na Pokreni pokreće program ispočetka."
+      "content": "Klikni na instrukciju da je dodaš na kraj programa ili je prevuci na željeno mesto, uključujući i unutar bloka Ponovi. Prevlačenjem instrukcija menjaš njihov redosled.\nKlikni na Pokreni da izvršiš program. Isto dugme se zatim menja u Pauza, pa u Nastavi, tako da možeš da pauziraš i nastaviš bez gubljenja mesta. Koristi posebno dugme Resetuj da vratiš robota i svetla u početno stanje i izmeniš program. Resetovanje čuva tvoje instrukcije. Kada se izvršavanje završi, ponovni klik na Pokreni pokreće program ispočetka.\nNa ekranu osetljivom na dodir kratko držite instrukciju u paleti da je prevučete u blok Ponovi. Držite tačkastu ručicu da pomerite postojeću instrukciju. Prevucite prstom preko drugog dela programa da biste se pomerali kroz njega."
     },
     "objects": {
       "title": "Objekti u igri",
@@ -127,6 +127,9 @@ export const LIGHTBOT_TRANSLATIONS_SRB_LAT = {
     }
   },
   "gameScreen": {
+    "touchHint": "Dodir za dodavanje · Držite ⠿ za pomeranje",
+    "dragInstruction": "Držite i prevucite da pomerite naredbu",
+    "speedButton": "Brzina",
     "decreaseRepeat": "Smanji broj ponavljanja",
     "increaseRepeat": "Povećaj broj ponavljanja",
     "status": { "running": "Izvršava se…", "paused": "Pauzirano", "finished": "Završeno" },

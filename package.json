@@ -14,9 +14,12 @@
     "build:web": "vite build --outDir dist-web",
     "preview": "vite preview",
     "clean": "rimraf dist dist-web",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test:browser": "playwright test",
+    "test:layouts": "playwright test --config playwright.layouts.config.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.4",
     "daisyui": "^5.7.50",
     "eslint": "10.14.0",

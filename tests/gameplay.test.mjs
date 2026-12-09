@@ -7,7 +7,7 @@ import { createDirections } from '../src/lightbot/lightbot.model.directions.js';
 import { createBotInstructions } from '../src/lightbot/lightbot.model.bot.instructions.js';
 import { createBot } from '../src/lightbot/lightbot.model.bot.js';
 import { createMap } from '../src/lightbot/lightbot.model.map.js';
-import { createEditor } from '../src/lightbot/lightbot.view.canvas.ui.editor.js';
+import { createEditor, filterProgramDrag } from '../src/lightbot/lightbot.view.canvas.ui.editor.js';
 import { createUi } from '../src/lightbot/lightbot.view.canvas.ui.js';
 import { Projection, getMapFrame } from '../src/lightbot/lightbot.view.canvas.projection.js';
 import { extendBoxView } from '../src/lightbot/lightbot.view.canvas.box.js';
@@ -99,25 +99,40 @@ test('nested repeats retain the source row through execution and never serialize
   assert.equal(JSON.stringify(saved).includes('sourceElement'), false);
 });
 
-test('all 16 levels fit the canvas with space for the robot above every tile', () => {
+test('all 16 levels fit portrait, landscape and desktop boards with room for the robot', () => {
   const m = model();
   extendBoxView({ ...m, app: {} });
   const projection = new Projection(620, 310, 100);
-  for (let level = 0; level < m.map.getNbrOfLevels(); level++) {
-    m.map.loadMap(level);
-    const frame = getMapFrame(m.map, projection, 620, 620);
-    assert.ok(frame.scale > 0 && frame.scale <= 1);
-    for (const column of m.map.getMapRef()) for (const tile of column) {
-      for (const x of [tile.x, tile.x + 1]) for (const y of [tile.y, tile.y + 1]) {
-        for (const z of [0, tile.getHeight() * tile.getEdgeLength()]) {
-          const p = projection.project(x * tile.getEdgeLength(), z, y * tile.getEdgeLength());
-          const px = p.x * frame.scale + frame.x;
-          const top = (p.y - 70) * frame.scale + frame.y;
-          const bottom = p.y * frame.scale + frame.y;
-          assert.ok(px >= 23.99 && px <= 596.01 && top >= 23.99 && bottom <= 596.01, `Level ${level} clips a tile or robot`);
+  for (const [width, height] of [[288, 144], [344, 148], [374, 210], [300, 260], [600, 500], [620, 620]]) {
+    for (let level = 0; level < m.map.getNbrOfLevels(); level++) {
+      m.map.loadMap(level);
+      const frame = getMapFrame(m.map, projection, width, height);
+      assert.ok(frame.scale > 0 && frame.scale <= 1);
+      for (const column of m.map.getMapRef()) for (const tile of column) {
+        for (const x of [tile.x, tile.x + 1]) for (const y of [tile.y, tile.y + 1]) {
+          for (const z of [0, tile.getHeight() * tile.getEdgeLength()]) {
+            const p = projection.project(x * tile.getEdgeLength(), z, y * tile.getEdgeLength());
+            const px = p.x * frame.scale + frame.x;
+            const top = (p.y - 70) * frame.scale + frame.y;
+            const bottom = p.y * frame.scale + frame.y;
+            assert.ok(px >= 23.99 && px <= width - 23.99 && top >= 23.99 && bottom <= height - 23.99, `Level ${level} clips at ${width} × ${height}`);
+          }
         }
       }
     }
+  }
+});
+
+test('touch rows remain scrollable, grips can drag, and controls never initiate a drag', () => {
+  const target = kind => ({ closest: selector => selector === '.lb-drag-handle' ? kind === 'grip' : kind === 'control' });
+  for (const event of [{ pointerType: 'touch' }, { touches: [{}] }]) {
+    assert.equal(filterProgramDrag({ ...event, target: target('row') }, target('item')), true);
+    assert.equal(filterProgramDrag({ ...event, target: target('grip') }, target('item')), false);
+    assert.equal(filterProgramDrag({ ...event, target: target('control') }, target('item')), true);
+  }
+  for (const event of [{ pointerType: 'mouse' }, { type: 'mousedown' }]) {
+    assert.equal(filterProgramDrag({ ...event, target: target('row') }, target('item')), false);
+    assert.equal(filterProgramDrag({ ...event, target: target('control') }, target('item')), true);
   }
 });
 

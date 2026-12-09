@@ -83,3 +83,44 @@ test('high-density backing pixels do not change projection or board framing', ()
   assert.deepEqual(ctx.translations.at(-1), framing);
   assert.deepEqual(app.projection.project(50, 25, 50), projected);
 });
+
+test('container resizing reframes a paused game without advancing or replacing its state', t => {
+  const previousObserver = globalThis.ResizeObserver;
+  let observed, observerCallback, disconnected = false;
+  globalThis.ResizeObserver = class {
+    constructor(callback) { observerCallback = callback; }
+    observe(target) { observed = target; }
+    disconnect() { disconnected = true; }
+  };
+  t.after(() => { globalThis.ResizeObserver = previousObserver; });
+  const ctx = context();
+  const { app } = drawingModel(ctx);
+  app.bot.isPaused = () => true;
+  app.bot.step = () => assert.fail('Resize must not advance the bot');
+  app.map.step = () => assert.fail('Resize must not advance the map');
+  const originalMap = app.map.getMapRef();
+  const originalBot = app.bot;
+  const canvas = { width: 620, height: 620, getContext: () => ctx, parentElement: {} };
+  window.devicePixelRatio = 2;
+  const loop = canvasView(app, canvas);
+  assert.equal(observed, canvas.parentElement);
+  const projected = app.projection.project(50, 25, 50);
+  observerCallback([{ contentRect: { width: 344, height: 148 } }]);
+  assert.deepEqual([canvas.width, canvas.height], [688, 296]);
+  const portraitFrame = ctx.translations.at(-1);
+  observerCallback([{ contentRect: { width: 300, height: 260 } }]);
+  assert.deepEqual([canvas.width, canvas.height], [600, 520]);
+  assert.notDeepEqual(ctx.translations.at(-1), portraitFrame);
+  assert.deepEqual(app.projection.project(50, 25, 50), projected);
+  assert.equal(app.map.getMapRef(), originalMap);
+  assert.equal(app.bot, originalBot);
+  assert.equal(app.bot.isPaused(), true);
+  const drawCount = ctx.translations.length;
+  for (const size of [[0, 0], [344, 0], [-1, 200], [NaN, 200]]) loop.resize(...size);
+  assert.equal(ctx.translations.length, drawCount);
+  window.devicePixelRatio = 3;
+  loop.resize(300, 260);
+  assert.deepEqual([canvas.width, canvas.height], [900, 780]);
+  loop.destroy();
+  assert.equal(disconnected, true);
+});

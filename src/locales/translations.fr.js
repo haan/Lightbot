@@ -87,7 +87,7 @@ export const LIGHTBOT_TRANSLATIONS_FR = {
     },
     "howTo": {
       "title": "Comment jouer",
-      "content": "Cliquez sur une instruction pour l’ajouter à la fin du programme, ou faites-la glisser à l’endroit souhaité, y compris dans un bloc Répéter. Faites glisser les instructions pour changer leur ordre.\nCliquez sur Exécuter pour lancer le programme. Le même bouton devient Pause, puis Reprendre, pour suspendre et reprendre l’exécution au même endroit. Le bouton séparé Réinitialiser remet le robot et les lumières dans leur état initial et permet de modifier le programme. Vos instructions sont conservées. À la fin de l’exécution, Relancer redémarre le programme depuis le début."
+      "content": "Cliquez sur une instruction pour l’ajouter à la fin du programme, ou faites-la glisser à l’endroit souhaité, y compris dans un bloc Répéter. Faites glisser les instructions pour changer leur ordre.\nCliquez sur Exécuter pour lancer le programme. Le même bouton devient Pause, puis Reprendre, pour suspendre et reprendre l’exécution au même endroit. Le bouton séparé Réinitialiser remet le robot et les lumières dans leur état initial et permet de modifier le programme. Vos instructions sont conservées. À la fin de l’exécution, Relancer redémarre le programme depuis le début.\nSur un écran tactile, maintenez brièvement une instruction de la palette pour la glisser dans un bloc Répéter. Maintenez la poignée en pointillés pour déplacer une instruction existante. Balayez ailleurs dans le programme pour le faire défiler."
     },
     "objects": {
       "title": "Objets du jeu",
@@ -126,6 +126,9 @@ export const LIGHTBOT_TRANSLATIONS_FR = {
     }
   },
   "gameScreen": {
+    "touchHint": "Touchez pour ajouter · Maintenez ⠿ pour déplacer",
+    "dragInstruction": "Maintenez et faites glisser pour déplacer cette instruction",
+    "speedButton": "Vitesse",
     "decreaseRepeat": "Diminuer le nombre de répétitions",
     "increaseRepeat": "Augmenter le nombre de répétitions",
     "status": { "running": "En cours…", "paused": "En pause", "finished": "Terminé" },

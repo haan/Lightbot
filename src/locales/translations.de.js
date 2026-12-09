@@ -87,7 +87,7 @@ export const LIGHTBOT_TRANSLATIONS_DE = {
     },
     "howTo": {
       "title": "So spielst du",
-      "content": "Klicke auf eine Anweisung, um sie am Ende deines Programms hinzuzufügen, oder ziehe sie an die gewünschte Stelle, auch in einen Wiederholungsblock. Ziehe Anweisungen, um ihre Reihenfolge zu ändern.\nKlicke auf Start, um dein Programm auszuführen. Dieselbe Schaltfläche wechselt zu Pause und dann zu Fortsetzen. So kannst du die Ausführung unterbrechen und an derselben Stelle fortsetzen. Mit der separaten Schaltfläche Zurücksetzen setzt du den Roboter und die Lichter in den Ausgangszustand zurück und kannst dein Programm bearbeiten. Deine Anweisungen bleiben erhalten. Nach dem Ende der Ausführung startet Neu starten dein Programm von vorn."
+      "content": "Klicke auf eine Anweisung, um sie am Ende deines Programms hinzuzufügen, oder ziehe sie an die gewünschte Stelle, auch in einen Wiederholungsblock. Ziehe Anweisungen, um ihre Reihenfolge zu ändern.\nKlicke auf Start, um dein Programm auszuführen. Dieselbe Schaltfläche wechselt zu Pause und dann zu Fortsetzen. So kannst du die Ausführung unterbrechen und an derselben Stelle fortsetzen. Mit der separaten Schaltfläche Zurücksetzen setzt du den Roboter und die Lichter in den Ausgangszustand zurück und kannst dein Programm bearbeiten. Deine Anweisungen bleiben erhalten. Nach dem Ende der Ausführung startet Neu starten dein Programm von vorn.\nAuf einem Touchscreen hältst du eine Anweisung in der Auswahl kurz gedrückt, um sie in einen Wiederholungsblock zu ziehen. Halte den gepunkteten Griff, um eine vorhandene Anweisung zu verschieben. Wische an einer anderen Stelle im Programm, um zu scrollen."
     },
     "objects": {
       "title": "Spielobjekte",
@@ -126,6 +126,9 @@ export const LIGHTBOT_TRANSLATIONS_DE = {
     }
   },
   "gameScreen": {
+    "touchHint": "Tippen: hinzufügen · ⠿ halten: bewegen",
+    "dragInstruction": "Halten und ziehen, um diese Anweisung zu verschieben",
+    "speedButton": "Tempo",
     "decreaseRepeat": "Wiederholungszahl verringern",
     "increaseRepeat": "Wiederholungszahl erhöhen",
     "status": { "running": "Läuft…", "paused": "Pausiert", "finished": "Beendet" },

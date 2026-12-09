@@ -90,3 +90,29 @@ test('screen navigation pauses the Help video without changing its playback posi
   media.videoEl = null;
   assert.doesNotThrow(() => media.pauseVideo());
 });
+
+test('dialogs stay inside the visual viewport when the keyboard opens and detach on close', () => {
+  globalThis.window = new EventTarget();
+  const viewport = Object.assign(new EventTarget(), { width: 390, height: 430, offsetLeft: 0, offsetTop: 70 });
+  window.visualViewport = viewport;
+  const screen = { getBoundingClientRect: () => ({ left: 0, top: -20, width: 390, height: 844 }) };
+  globalThis.ResizeObserver = class { observe() {} disconnect() {} };
+  const dialog = Object.assign(new EventTarget(), {
+    style: {}, open: false, showModal() { this.open = true; },
+    close() { this.open = false; this.dispatchEvent(new Event('close')); },
+  });
+  globalThis.document = { querySelector: () => screen, getElementById: () => dialog };
+  const dialogs = createDialogs();
+  dialogs.open('levelCompleteDialog');
+  assert.deepEqual(dialog.style, { left: '0px', top: '70px', width: '390px', height: '430px' });
+  viewport.height = 300;
+  viewport.dispatchEvent(new Event('resize'));
+  assert.equal(dialog.style.height, '300px');
+  viewport.offsetTop = 100;
+  viewport.dispatchEvent(new Event('scroll'));
+  assert.equal(dialog.style.top, '100px');
+  dialogs.close('levelCompleteDialog');
+  viewport.height = 844;
+  viewport.dispatchEvent(new Event('resize'));
+  assert.equal(dialog.style.height, '300px');
+});

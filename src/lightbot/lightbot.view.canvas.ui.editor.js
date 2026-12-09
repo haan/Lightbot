@@ -1,6 +1,16 @@
 // Drag/drop editor for the program: uses SortableJS and persists per-level state to localStorage.
 import Sortable from "sortablejs";
 
+// Mouse users can keep dragging the row. Touch users scroll it unless they grab the grip.
+export function filterProgramDrag(event) {
+  // Sortable's second argument is the enclosing <li>, not the element touched.
+  var target = event.target;
+  if (!target || !target.closest) return true;
+  if (target.closest("input, button, .lb-repeat-count")) return true;
+  var isTouch = event.pointerType === "touch" || Boolean(event.touches);
+  return isTouch && !target.closest(".lb-drag-handle");
+}
+
 export function createEditor(params) {
   if (!params) throw new Error("createEditor: missing params");
   var map = params.map;
@@ -173,6 +183,115 @@ export function createEditor(params) {
     });
   }
 
+  function clearInsertionMarker() {
+    document.querySelectorAll("#programContainer .lb-drop-before, #programContainer .lb-drop-after").forEach(function (item) {
+      item.classList.remove("lb-drop-before", "lb-drop-after");
+    });
+  }
+
+  var activeDrag = null;
+
+  function suppressCancelledReleaseClick() {
+    // The physical release can still generate a click after Escape has ended
+    // Sortable's drag. Ignore that click, but allow a new gesture or keyboard click.
+    function clear() {
+      document.removeEventListener("click", onClick, true);
+      document.removeEventListener("pointerdown", clear, true);
+      document.removeEventListener("touchstart", clear, true);
+    }
+    function onClick(event) {
+      clear();
+      if (event.detail === 0) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+    document.addEventListener("click", onClick, true);
+    document.addEventListener("pointerdown", clear, true);
+    document.addEventListener("touchstart", clear, true);
+  }
+
+  function cancelDragOnEscape(event) {
+    if (event.key !== "Escape" || !activeDrag) return;
+    event.preventDefault();
+    event.stopPropagation();
+    var drag = activeDrag;
+    // Sortable moves the real node during a fallback drag. Put it back before
+    // ending the gesture so its add/update/remove handlers cannot save a move.
+    if (Sortable.clone) Sortable.clone.remove();
+    drag.from.insertBefore(drag.item, drag.nextSibling);
+    // Use the same public DOM cancellation events that release touch drags.
+    // Sortable listens for pointercancel, or touchcancel in Safari/WebKit.
+    document.dispatchEvent(new Event("pointercancel", { cancelable: true }));
+    document.dispatchEvent(new Event("touchcancel", { cancelable: true }));
+    if (drag.scroll) {
+      drag.scroll.scrollTop = drag.scrollTop;
+      drag.scroll.scrollLeft = drag.scrollLeft;
+    }
+    suppressCancelledReleaseClick();
+  }
+
+  function dragOptions() {
+    return {
+      draggable: "li",
+      handle: "p",
+      filter: "input, .lb-repeat-count, .lb-instruction-delete",
+      preventOnFilter: false,
+      delay: 180,
+      delayOnTouchOnly: true,
+      touchStartThreshold: 4,
+      // Keep touch cancellation on Sortable's cleanup path, including Firefox
+      // and hybrid devices where native HTML dragging is also available.
+      forceFallback: true,
+      // The hold delay alone must not turn a slightly unsteady tap into a drag.
+      fallbackTolerance: 6,
+      emptyInsertThreshold: 12,
+      swapThreshold: 0.5,
+      animation: window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 150,
+      dragClass: "lb-dragging",
+      ghostClass: "sortable-ghost",
+      chosenClass: "sortable-chosen",
+      fallbackClass: "lb-drag-preview",
+      fallbackOnBody: true,
+      scroll: document.querySelector(".game-program-scroll"),
+      bubbleScroll: false,
+      scrollSensitivity: 48,
+      scrollSpeed: 10,
+      onStart: function (event) {
+        var scroll = document.querySelector(".game-program-scroll");
+        activeDrag = { item: event.item, from: event.from, nextSibling: event.item.nextSibling,
+          scroll: scroll, scrollTop: scroll ? scroll.scrollTop : 0, scrollLeft: scroll ? scroll.scrollLeft : 0 };
+        document.addEventListener("keydown", cancelDragOnEscape, true);
+        addClassAllProgramLists("lb-drop-active");
+      },
+      onEnd: function (event) {
+        document.removeEventListener("keydown", cancelDragOnEscape, true);
+        activeDrag = null;
+        var cancelled = event.originalEvent && /^(pointercancel|touchcancel)$/.test(event.originalEvent.type);
+        editor._suppressClickUntil = cancelled ? 0 : Date.now() + 300;
+        clearInsertionMarker();
+        forEachNode(getAllProgramLists(), function (el) {
+          el.classList.remove("lb-drop-active", "lb-drop-hover");
+        });
+        if (cancelled) {
+          // Sortable 1.15 retains its one-click suppression after a cancelled
+          // fallback drag, although cancellation produces no compatibility click.
+          // Consume it on the document itself, without activating any UI control,
+          // so the player's next real tap is not swallowed (notably in Firefox).
+          document.dispatchEvent(new Event("click", { cancelable: true }));
+        }
+      },
+      onMove: function (event) {
+        clearInsertionMarker();
+        if (!event.to) return;
+        clearDropHover(event.to);
+        event.to.classList.add("lb-drop-hover");
+        if (event.related && event.related !== event.to && event.related !== event.dragged) {
+          event.related.classList.add(event.willInsertAfter ? "lb-drop-after" : "lb-drop-before");
+        }
+      },
+    };
+  }
+
   var editor = {
     _instructionSortable: null,
     _programSortables: [],
@@ -250,7 +369,7 @@ export function createEditor(params) {
         if (!label || !count) return;
 
         var left = document.createElement("span");
-        left.className = "lb-repeat-left flex items-center gap-2";
+        left.className = "lb-repeat-left";
         left.appendChild(label);
         left.appendChild(count);
 
@@ -274,12 +393,23 @@ export function createEditor(params) {
       if (!container) return;
 
       var palette = document.getElementById("instructionsContainer");
+      var lastPalettePointerType = "";
+      var touchClickSeen = false;
       function addFromPalette(e) {
         if (editor._executing || Date.now() < editor._suppressClickUntil) return;
         if (e.target.closest("input, button")) return;
         var row = e.target.closest(".lb-instruction-row");
         if (!row || !palette.contains(row)) return;
         if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+        if (e.type === "click") {
+          if (e.pointerType === "touch") touchClickSeen = true;
+          // Firefox Responsive Design Mode can insert a mouse click between
+          // two touch clicks without a mouse pointerdown (Mozilla bug 1680414).
+          // Require a typed touch click first: WebKit's legitimate touch clicks
+          // can be mouse-typed. Real mouse gestures and keyboard clicks still work.
+          else if (e.pointerType === "mouse" && e.detail > 0 &&
+                   lastPalettePointerType === "touch" && touchClickSeen) return;
+        }
         e.preventDefault();
         var list = getMainProgramList();
         if (!list) return;
@@ -292,6 +422,9 @@ export function createEditor(params) {
         scrollBox.scrollTop = scrollBox.scrollHeight;
       }
       if (palette) {
+        palette.addEventListener("pointerdown", function (e) {
+          lastPalettePointerType = e.pointerType;
+        }, true);
         palette.addEventListener("click", addFromPalette);
         palette.addEventListener("keydown", addFromPalette);
       }
@@ -373,7 +506,7 @@ export function createEditor(params) {
       buildProgramListFromData(mainProgramList, parsed.program);
 
       // Strip any transient drag/drop CSS classes so the restored DOM isn't "stuck" in a drag state.
-      var classesToRemove = ["lb-drop-active", "lb-drop-hover", "sortable-ghost", "sortable-chosen", "lb-dragging"];
+      var classesToRemove = ["lb-drop-active", "lb-drop-hover", "lb-drop-before", "lb-drop-after", "sortable-ghost", "sortable-chosen", "lb-dragging"];
       var targets = [mainProgramList];
       var descendants = mainProgramList.querySelectorAll("*");
       for (var i = 0; i < descendants.length; i++) targets.push(descendants[i]);
@@ -414,41 +547,14 @@ export function createEditor(params) {
       var instructionList = document.querySelector("#instructionsContainer ul");
       if (!instructionList) return;
 
-      this._instructionSortable = Sortable.create(instructionList, {
+      this._instructionSortable = Sortable.create(instructionList, Object.assign(dragOptions(), {
         group: {
           name: "lightbot-instructions",
           pull: "clone",
           put: false,
         },
         sort: false,
-        draggable: "li",
-        handle: "p",
-        filter: "input, .lb-repeat-count, .lb-instruction-delete",
-        preventOnFilter: false,
-        emptyInsertThreshold: 5,
-        swapThreshold: 0.5,
-        animation: 150,
-        dragClass: "lb-dragging",
-        ghostClass: "sortable-ghost",
-        chosenClass: "sortable-chosen",
-        onStart: function () {
-          addClassAllProgramLists("lb-drop-active");
-        },
-        onEnd: function () {
-          editor._suppressClickUntil = Date.now() + 200;
-          var lists = getAllProgramLists();
-          forEachNode(lists, function (el) {
-            if (!el || !el.classList) return;
-            el.classList.remove("lb-drop-active", "lb-drop-hover");
-          });
-        },
-        onMove: function (evt) {
-          if (evt && evt.to && evt.to.classList) {
-            clearDropHover(evt.to);
-            evt.to.classList.add("lb-drop-hover");
-          }
-        },
-      });
+      }));
     },
 
     _ensureProgramSortables: function (rootEl) {
@@ -470,54 +576,22 @@ export function createEditor(params) {
         if (!listEl.closest || !listEl.closest("#programContainer")) return;
         if (listEl._lightbotSortable) return;
 
-        listEl._lightbotSortable = Sortable.create(listEl, {
+        listEl._lightbotSortable = Sortable.create(listEl, Object.assign(dragOptions(), {
           group: {
             name: "lightbot-program",
             pull: true,
             put: ["lightbot-program", "lightbot-instructions"],
           },
           sort: true,
-          draggable: "li",
-          handle: "p",
-          filter: "input, .lb-repeat-count, .lb-instruction-delete",
-          preventOnFilter: false,
-          emptyInsertThreshold: 5,
-          swapThreshold: 0.5,
-          animation: 150,
-          dragClass: "lb-dragging",
-          ghostClass: "sortable-ghost",
-          chosenClass: "sortable-chosen",
-          onStart: function () {
-            addClassAllProgramLists("lb-drop-active");
-          },
-          onEnd: function () {
-            var lists = getAllProgramLists();
-            forEachNode(lists, function (el) {
-              if (!el || !el.classList) return;
-              el.classList.remove("lb-drop-active", "lb-drop-hover");
-            });
-          },
-          onMove: function (evt) {
-            if (evt && evt.to && evt.to.classList) {
-              clearDropHover(evt.to);
-              evt.to.classList.add("lb-drop-hover");
-            }
-          },
+          direction: "vertical",
+          filter: filterProgramDrag,
           onAdd: function (evt) {
             // repeats can introduce nested program lists on drop.
             if (evt.item && evt.item.querySelector && evt.item.querySelector("div.droppable ul")) {
               self._ensureProgramSortables(evt.item);
             }
 
-            var scrollBox = evt.to && evt.to.closest ? evt.to.closest(".droppable") : null;
-            if (scrollBox) {
-              try {
-                scrollBox.scrollTo({ top: scrollBox.scrollHeight, behavior: "smooth" });
-              } catch (e) {
-                scrollBox.scrollTop = scrollBox.scrollHeight;
-              }
-            }
-
+            // Keep the drop position visible; auto-scroll already followed the finger.
             self.saveProgram();
           },
           onUpdate: function () {
@@ -526,7 +600,7 @@ export function createEditor(params) {
           onRemove: function () {
             self.saveProgram();
           },
-        });
+        }));
 
         self._programSortables.push(listEl._lightbotSortable);
       });

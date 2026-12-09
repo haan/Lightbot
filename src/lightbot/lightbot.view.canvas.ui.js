@@ -26,6 +26,7 @@ export function createUi(params) {
 
   function hideAllScreens() {
     media.pauseVideo();
+    setSpeedPanelOpen(false);
     // hide all screens before showing the next one.
     var screens = document.querySelectorAll(".lb-screen");
     for (var i = 0; i < screens.length; i++) screens[i].classList.add("hidden");
@@ -40,6 +41,8 @@ export function createUi(params) {
   function selectHelpTopic(radio) {
     var topic = radio.closest("[data-help-topic]");
     if (!topic) return;
+    var select = document.getElementById("helpTopicSelect");
+    if (select) select.value = topic.getAttribute("data-help-topic");
     var key = "helpScreen." + topic.getAttribute("data-help-topic");
     var title = document.getElementById("helpDetailTitle");
     var content = document.getElementById("helpDetailContent");
@@ -50,6 +53,13 @@ export function createUi(params) {
     content.textContent = i18next.t(key + ".content");
     document.getElementById("helpDetail").scrollTop = 0;
     media.playVideo(Number(topic.getAttribute("data-video")));
+  }
+
+  function setSpeedPanelOpen(open) {
+    var button = document.getElementById("speedButton");
+    if (!button) return;
+    button.setAttribute("aria-expanded", String(open));
+    button.parentElement.classList.toggle("is-open", open);
   }
 
   var ui = {
@@ -439,6 +449,44 @@ export function createUi(params) {
           if (!target || target.tagName !== "INPUT") return;
           if (target.type !== "radio" || !target.checked) return;
           selectHelpTopic(target);
+        });
+      }
+
+      var helpSelect = document.getElementById("helpTopicSelect");
+      if (helpSelect && helpTopics) {
+        helpSelect.textContent = "";
+        helpTopics.querySelectorAll("[data-help-topic]").forEach(function (topic) {
+          var option = document.createElement("option");
+          option.value = topic.getAttribute("data-help-topic");
+          var key = "helpScreen.topics." + option.value;
+          option.setAttribute("data-i18n", key);
+          option.textContent = i18next.t(key);
+          helpSelect.appendChild(option);
+        });
+        helpSelect.addEventListener("change", function () {
+          var radio = helpTopics.querySelector('[data-help-topic="' + helpSelect.value + '"] input');
+          if (!radio) return;
+          radio.checked = true;
+          selectHelpTopic(radio);
+        });
+      }
+
+      var speedButton = document.getElementById("speedButton");
+      if (speedButton) {
+        speedButton.addEventListener("click", function () {
+          setSpeedPanelOpen(speedButton.getAttribute("aria-expanded") !== "true");
+        });
+        document.addEventListener("pointerdown", function (event) {
+          if (!speedButton.parentElement.contains(event.target)) setSpeedPanelOpen(false);
+        });
+        document.addEventListener("keydown", function (event) {
+          if (event.key === "Escape" && speedButton.getAttribute("aria-expanded") === "true") {
+            setSpeedPanelOpen(false);
+            speedButton.focus();
+          }
+        });
+        speedButton.parentElement.addEventListener("focusout", function (event) {
+          if (!speedButton.parentElement.contains(event.relatedTarget)) setSpeedPanelOpen(false);
         });
       }
     },

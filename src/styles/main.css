@@ -58,35 +58,52 @@
 
 /* Non-Tailwind assets / legacy helpers kept as small component classes */
 @layer components {
-  /* A two-row menu within the existing fixed-size title screen. These
-     controls deliberately have no DaisyUI button/select classes. */
-  #welcomeScreen {
-    background-position: center -44px;
-    background-color: #001b1b;
+  .lb-page {
+    --lb-height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
   }
+  @supports (height: 100dvh) {
+    .lb-page { --lb-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+  }
+  #audioContainer { display: none; }
+  #lightbot { position: relative; width: min(100%, 980px); height: min(740px, var(--lb-height)); min-width: 0; }
+  .lb-screen { position: absolute; inset: 20px 0 16px; }
+  .help-mobile-topics, .game-touch-hint, .lb-drag-handle, #speedButton { display: none; }
+  .game-speed { position: relative; min-width: 0; }
 
-  /* Fade the artwork into the menu instead of drawing a separate box over it. */
-  #welcomeScreen::before {
+  /* Artwork and controls share the available height; neither relies on offsets. */
+  #welcomeScreen {
+    display: grid;
+    grid-template-rows: minmax(160px, 1fr) auto auto;
+    background-color: #001b1b;
+    overflow: auto;
+  }
+  .welcome-art { position: relative; min-width: 0; min-height: 0; height: 100%; max-height: 112vw; align-self: center; overflow: hidden; }
+  .welcome-art img { width: 100%; height: 100%; object-fit: cover; object-position: center 75%; }
+  .welcome-art::before { content: ""; position: absolute; inset: 0 0 auto; height: 10%; background: linear-gradient(#001b1b, #001b1b00); pointer-events: none; }
+  .welcome-art::after {
     content: "";
     position: absolute;
     inset-inline: 0;
     bottom: 0;
-    height: 190px;
-    background: linear-gradient(to bottom, #001b1b00, #001b1be6 42%, #001b1b 78%);
+    height: 8%;
+    background: linear-gradient(to bottom, #001b1b00, #001b1b);
     pointer-events: none;
   }
 
   .welcome-panel {
-    position: absolute;
-    inset-inline: 16px;
-    bottom: 32px;
-    height: 138px;
+    width: min(100%, 560px);
+    justify-self: center;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 26px;
-    padding: 14px 16px;
+    gap: 20px;
+    padding: 16px 24px;
     color: var(--color-base-content);
   }
 
@@ -112,8 +129,8 @@
   }
 
   .welcome-start {
-    width: 272px;
-    height: 48px;
+    width: 100%;
+    height: 52px;
     flex-shrink: 0;
     border: 1px solid color-mix(in srgb, var(--color-primary) 70%, white);
     background: var(--color-primary);
@@ -134,11 +151,14 @@
   .welcome-start svg { width: 18px; height: 18px; }
 
   .welcome-tools {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
+    display: grid;
+    width: 100%;
+    gap: 8px;
   }
+  .welcome-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 44px; gap: 8px; }
+  .welcome-preferences { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .welcome-preferences .welcome-select { width: 100%; min-width: 0; font-size: 16px; }
+  .welcome-tools .welcome-button, .welcome-tools .welcome-select { height: 44px; }
 
   .welcome-tools .audioToggleButton[aria-pressed="true"] {
     border-color: var(--color-primary);
@@ -164,9 +184,9 @@
   .welcome-select { width: 112px; padding-inline: 8px; }
 
   .welcome-tools .audioToggleButton {
-    width: 36px;
+    width: 44px;
     padding: 0;
-    margin-inline-start: 18px;
+    margin-inline-start: 0;
   }
 
   .welcome-panel :is(button, select):focus-visible,
@@ -223,17 +243,39 @@
   .lb-dialog-actions { display: flex; justify-content: flex-end; margin-top: 20px; }
 
   .welcome-credits {
-    position: absolute;
-    inset-inline: 12px;
-    bottom: 8px;
+    position: relative;
+    width: min(100%, 660px);
+    justify-self: center;
+    padding: 8px 20px 16px;
     color: #819e9a;
     font-size: 11px;
-    line-height: 16px;
+    line-height: 1.5;
     text-align: center;
     text-shadow: 0 1px 2px #001414;
   }
 
   .welcome-credits a:is(:hover, :focus-visible) { color: #c3dedb; text-decoration: underline; }
+
+  /* Keep the original desktop title screen when there is room for its fixed
+     menu. Touch devices and smaller windows retain the responsive layout. */
+  @media (min-width: 980px) and (min-height: 740px) and (not (any-pointer: coarse)) {
+    #welcomeScreen {
+      display: block; overflow: hidden; width: min(100%, 980px); height: 704px;
+      inset: calc(50% + 2px) auto auto 50%; transform: translate(-50%, -50%);
+    }
+    .welcome-art { position: absolute; inset: 0; height: 100%; max-height: none; }
+    .welcome-art img { object-position: center top; transform: translateY(-44px); }
+    .welcome-art::before { display: none; }
+    .welcome-art::after { height: 190px; background: linear-gradient(to bottom, #001b1b00, #001b1be6 42%, #001b1b 78%); }
+    .welcome-panel { position: absolute; inset-inline: 16px; bottom: 32px; width: auto; height: 138px; gap: 26px; padding: 14px 16px; }
+    .welcome-start { width: 272px; height: 48px; }
+    .welcome-tools { display: flex; align-items: center; justify-content: center; width: auto; gap: 10px; }
+    .welcome-actions, .welcome-preferences { display: contents; }
+    .welcome-tools .welcome-button, .welcome-tools .welcome-select { height: 36px; }
+    .welcome-preferences .welcome-select { width: 112px; font-size: 13px; }
+    .welcome-tools .audioToggleButton { width: 36px; margin-inline-start: 18px; }
+    .welcome-credits { position: absolute; inset-inline: 12px; bottom: 8px; width: auto; padding: 0; line-height: 16px; }
+  }
 
   /* Menu screens share the active theme, header spacing, and navigation controls. */
   .lb-menu-screen {
@@ -613,6 +655,9 @@
     @apply text-xs py-1;
   }
 
+  .lb-instruction-delete { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; min-height: 24px; padding: 0; border: 0; border-radius: 2px; background: transparent; color: inherit; cursor: pointer; }
+  .lb-instruction-delete:hover { background: var(--color-base-300); }
+
   .lb-instruction-row {
     @apply flex content-center items-center justify-between gap-2 border border-base-300 bg-base-100 px-2 py-1 text-sm font-semibold rounded-[var(--rounded-btn)];
   }
@@ -661,8 +706,8 @@
   .game-navigation { gap: 6px; }
   .game-navigation .lb-button { height: 32px; }
   .game-navigation .audioToggleButton { width: 32px; padding: 0; }
-  #canvasContainer { flex: 1; min-height: 0; display: grid; place-items: center; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--color-base-200) 40%, var(--color-base-100)); }
-  #gameCanvas { width: 100%; height: 100%; object-fit: contain; }
+  #canvasContainer { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--color-base-200) 40%, var(--color-base-100)); }
+  #gameCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .game-workspace { display: flex; flex-direction: column; gap: 16px; min-height: 0; padding-left: 18px; border-left: 1px solid color-mix(in srgb, var(--color-base-content) 14%, transparent); }
   .game-workspace h2 { font-size: 15px; font-weight: 750; }
   .game-hint { font-size: 11px; line-height: 1.5; color: color-mix(in srgb, var(--color-base-content) 65%, var(--color-base-100)); }
@@ -687,7 +732,7 @@
   .instruction-symbol { width: 20px; height: 20px; flex: 0 0 20px; color: var(--color-primary); }
   .lb-instruction-label { font-weight: 500; }
   #instructionsContainer .lb-instruction-row:hover { background: var(--color-base-300); border-color: var(--color-primary); }
-  .lb-repeat-left { flex: 1; min-width: 0; justify-content: space-between; gap: 4px; }
+  .lb-repeat-left { display: flex; align-items: center; flex: 1; min-width: 0; justify-content: space-between; gap: 4px; }
   .lb-repeat-count {
     display: inline-flex;
     align-items: center;
@@ -756,4 +801,188 @@
   .game-screen.is-executing .lb-instruction-row { cursor: default; }
   .game-screen.is-executing .lb-instruction-delete { visibility: hidden; }
   .game-screen :is(button, input, [role="button"]):focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+  /* The fallback preview lives under body, outside the scrolling workspace. */
+  .lb-drag-preview { z-index: 100; pointer-events: none; list-style: none; }
+  .lb-drag-preview > .lb-instruction-row { min-height: 48px; background: var(--color-base-200); border: 2px solid var(--color-primary); box-shadow: 0 4px 16px #0005; }
+  .lb-drag-preview .lb-repeat-body, .lb-drag-preview .lb-instruction-delete,
+  .lb-drag-preview .lb-repeat-count { display: none; }
+  .lb-drop-before { box-shadow: 0 -3px 0 var(--color-primary); }
+  .lb-drop-after { box-shadow: 0 3px 0 var(--color-primary); }
+  #programContainer .sortable-ghost { opacity: .35; outline: 2px dashed var(--color-primary); outline-offset: -2px; }
+
+  /* Compact windows and phones share the same state and editor DOM. */
+  @media (max-width: 979px), (max-height: 739px), (any-pointer: coarse) {
+    #lightbot { height: var(--lb-height); }
+    .lb-screen { inset: 0; border-radius: 0; }
+    .game-screen { padding: 8px; overflow-y: auto; }
+    .game-layout { gap: 12px; grid-template-columns: minmax(0, 1fr) minmax(300px, 42%); min-height: 288px; }
+    .game-workspace { gap: 8px; padding-left: 12px; min-width: 0; }
+    .game-board { gap: 4px; }
+    .game-board-header { height: auto; min-height: 44px; flex-basis: auto; flex-wrap: wrap; gap: 4px; }
+    .game-board-header h1 { font-size: 18px; }
+    .game-navigation .lb-button { height: 44px; min-width: 44px; }
+    .game-back span { display: none; }
+    .game-palette-header { height: auto; flex-basis: auto; margin-bottom: 4px; }
+    .game-palette-header h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .game-hint { font-size: 12px; }
+    .command-palette { gap: 4px; }
+    #instructionsContainer .lb-instruction-row { min-height: 48px; }
+    .game-program-body { gap: 4px; }
+    .game-program { min-height: 100px; }
+    .game-program-header { min-height: 44px; gap: 4px; }
+    #clearButton { height: 44px; min-height: 44px; min-width: 44px; padding-inline: 8px; }
+    .game-execution { grid-template-columns: minmax(0, 1fr) 48px auto; gap: 6px; }
+    .game-run, .game-reset, #speedButton { height: 48px; min-height: 48px; }
+    .game-reset { width: 48px; }
+    .game-run { padding-inline: 6px; font-size: 12px; white-space: normal; }
+    #speedButton { display: inline-flex; min-width: 48px; padding-inline: 8px; }
+    #speedControl { display: none; }
+    .game-speed.is-open #speedControl {
+      display: flex; position: absolute; bottom: calc(100% + 8px); right: 0;
+      z-index: 5; width: min(240px, 75vw); padding: 16px; gap: 8px;
+      border: 1px solid var(--color-primary); border-radius: 4px;
+      background: var(--color-base-100); box-shadow: 0 4px 16px #0005;
+    }
+    #speedControl label { font-size: 14px; }
+    #speedSlider { min-height: 44px; }
+    .lb-menu-screen { padding: 16px; overflow: hidden; }
+    .lb-menu-shell { gap: 16px; min-height: 0; height: 100%; }
+    .lb-menu-header { gap: 12px; padding-bottom: 12px; flex-wrap: wrap; flex-shrink: 0; }
+    .lb-menu-header h1 { font-size: 22px; overflow-wrap: anywhere; }
+    .lb-menu-back, .welcome-select, .welcome-tools .welcome-button { min-height: 44px; height: auto; }
+    .level-list { flex: 1; overflow-y: auto; grid-auto-rows: clamp(64px, 11dvh, 104px); gap: 8px; }
+    .achievements-list { flex: 1; overflow-y: auto; }
+    .lb-dialog { padding: 12px; }
+    .lb-dialog-box { padding: 16px; }
+    .lb-dialog-actions .lb-button { min-width: 64px; height: 48px; }
+  }
+
+  @media (max-width: 899px) {
+    .game-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); min-height: 520px; }
+    #canvasContainer { flex: none; height: clamp(144px, calc(30vh - 44px), 260px); height: clamp(144px, calc(30dvh - 44px), 260px); }
+    .game-workspace { padding-left: 0; border-left: 0; }
+    .help-layout { display: flex; min-height: 0; }
+    .help-topics { display: none; }
+    .help-mobile-topics { display: flex; flex-direction: column; gap: 6px; font-size: 14px; flex-shrink: 0; }
+    .help-mobile-topics select { width: 100%; font-size: 16px; padding: 8px; }
+    .help-lesson { width: min(100%, 500px); margin-inline: auto; gap: 12px; }
+    .help-detail { flex: 1; min-height: 80px; overflow-y: auto; }
+    .help-video { width: min(100%, 402px); flex-shrink: 1; min-height: 0; max-height: 30dvh; aspect-ratio: 4 / 3; }
+    .help-video video { height: 100%; object-fit: contain; }
+    .help-detail p { font-size: 16px; }
+  }
+
+  @media (min-width: 540px) and (max-width: 899px) and (orientation: landscape) {
+    .game-layout { grid-template-columns: minmax(0, 1fr) minmax(280px, 48%); grid-template-rows: minmax(0, 1fr); min-height: 288px; }
+    #canvasContainer { height: auto; flex: 1; }
+    .game-workspace { border-left: 1px solid var(--color-base-300); padding-left: 12px; }
+  }
+
+  /* Tablets need room for touch controls even when their landscape width
+     crosses the desktop breakpoint. Use the viewport instead of a fixed frame. */
+  @media (any-pointer: coarse) {
+    #lightbot { width: 100%; }
+  }
+  @media (any-pointer: coarse) and (min-width: 900px) and (orientation: landscape) {
+    .game-layout { grid-template-columns: minmax(0, 1fr) minmax(400px, 46%); }
+  }
+
+  /* Large tablets still need a portrait composition instead of a short desktop
+     frame surrounded by unused space. Keep board and editor visible together. */
+  @media (min-width: 900px) and (max-width: 1100px) and (orientation: portrait), (any-pointer: coarse) and (min-width: 900px) and (orientation: portrait) {
+    #lightbot { width: 100%; height: var(--lb-height); }
+    .lb-screen { inset: 0; }
+    .game-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    #canvasContainer { flex: none; height: clamp(260px, 32dvh, 400px); }
+    .game-workspace { padding-left: 0; border-left: 0; }
+  }
+
+  @media (min-width: 700px) and (max-width: 1100px) and (orientation: portrait) {
+    .level-summary, .level-list { width: min(100%, 640px); }
+    .level-list { grid-auto-rows: clamp(88px, 12dvh, 140px); }
+  }
+
+  @media (max-width: 639px) {
+    .welcome-panel { padding: 12px 16px; gap: 16px; }
+    .welcome-credits { padding: 8px 16px 16px; }
+    .achievements-summary { flex-wrap: wrap; gap: 8px; }
+    .achievement-row { grid-template-columns: 40px minmax(0, 1fr); gap: 8px 12px; padding: 12px 4px; }
+    .achievement-status { grid-column: 2; justify-self: start; }
+    .achievement-copy p { font-size: 14px; }
+    .level-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .lb-dialog-content { flex-wrap: wrap; }
+  }
+
+  /* Short landscape screens put artwork/media beside controls and reading text. */
+  @media (min-width: 540px) and (max-height: 600px) and (orientation: landscape) {
+    #welcomeScreen { grid-template-columns: minmax(0, 1fr) minmax(280px, 46%); grid-template-rows: minmax(0, 1fr) auto; }
+    .welcome-art { height: 100%; }
+    .welcome-panel { align-self: center; padding: 16px; gap: 16px; }
+    .welcome-credits { grid-column: 1 / -1; padding-block: 4px 12px; }
+    .lb-menu-shell { gap: 8px; }
+    .lb-menu-header { padding-bottom: 8px; }
+    .level-summary, .level-list { width: min(100%, 800px); }
+    .level-list { grid-template-columns: repeat(8, minmax(0, 1fr)); grid-auto-rows: clamp(60px, 20dvh, 104px); }
+    .level-number { font-size: 28px; }
+    .level-tile-footer .medal { width: 20px; height: 20px; }
+    .help-topics { display: none; }
+    .help-mobile-topics { display: flex; flex-shrink: 0; }
+    .help-mobile-topics label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .help-mobile-topics select { width: 100%; height: 44px; font-size: 16px; }
+    .help-layout { display: flex; min-height: 0; }
+    .help-lesson { display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px 16px; width: 100%; }
+    .help-lesson-title { grid-column: 2; font-size: 18px; text-align: left; }
+    .help-video { grid-column: 1; grid-row: 1 / 3; width: 100%; max-height: 100%; align-self: center; }
+    .help-video video { max-height: 100%; object-fit: contain; }
+    .help-detail { grid-column: 2; min-height: 0; height: 100%; overflow-y: auto; }
+    .help-detail p { font-size: 14px; line-height: 1.6; }
+  }
+
+  /* Touch capability is independent of viewport width (including tablets/laptops). */
+  @media (any-pointer: coarse) {
+    .game-mouse-hint { display: none; }
+    .game-touch-hint { display: block; }
+    .game-program-scroll { touch-action: pan-x pan-y pinch-zoom; overscroll-behavior: contain; }
+    /* Each instruction measures its own width, including indentation inside
+       nested loops and narrow landscape editors on otherwise wide screens. */
+    #programContainer .lb-instruction { container: program-instruction / inline-size; min-width: 220px; }
+    #programContainer li { margin-bottom: 4px; }
+    #programContainer .lb-instruction-row { min-height: 48px; min-width: 220px; gap: 4px; padding: 0 4px; cursor: default; }
+    #programContainer .lb-instruction-label { min-width: 0; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
+    #programContainer .lb-instruction-row::before { display: none; }
+    #programContainer .lb-drag-handle { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 48px; flex: 0 0 44px; font-size: 24px; color: var(--color-primary); cursor: grab; }
+    .lb-drag-handle, #instructionsContainer .lb-instruction-row { touch-action: none; }
+    #programContainer .lb-instruction-delete { width: 44px; height: 44px; min-height: 44px; opacity: .85; }
+    .lb-repeat-left { flex-wrap: wrap; gap: 2px 6px; padding-block: 4px; }
+    #programContainer .repeat { display: grid; grid-template-columns: 44px 20px minmax(0, 1fr) 44px; }
+    #programContainer .repeat > .lb-drag-handle { grid-column: 1; grid-row: 1; }
+    #programContainer .repeat > .instruction-symbol { grid-column: 2; grid-row: 1; }
+    #programContainer .repeat > .lb-repeat-left { display: contents; }
+    #programContainer .repeat .lb-instruction-label { grid-column: 3; grid-row: 1; }
+    #programContainer .repeat .lb-instruction-delete { grid-column: 4; grid-row: 1; }
+    #programContainer .repeat .lb-repeat-count { grid-column: 2 / -1; grid-row: 2; width: max-content; margin-bottom: 4px; }
+    .lb-repeat-count { height: 46px; }
+    .lb-repeat-count button, .lb-repeat-count input { width: 44px; height: 44px; font-size: 16px; }
+    #programContainer .lb-instruction:has(> .repeat) { border-left-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-base-300)); }
+    #programContainer .lb-repeat-body-inner { margin-left: 6px; padding: 4px 0 0 2px; }
+    /* Empty loops retain a full touch target. Populated loops can also accept
+       append drops on the lower half of their last row, without a blank row. */
+    .lb-repeat-body-inner > ul { min-height: 48px; padding-bottom: 16px; }
+    #mainProgram { padding-bottom: 24px; }
+    .lb-repeat-body-inner > ul:empty { border: 1px dashed var(--color-base-300); }
+    @container program-instruction (min-width: 340px) {
+      #programContainer .repeat { grid-template-columns: 44px 20px minmax(0, 1fr) 134px 44px; }
+      #programContainer .repeat .lb-repeat-count { grid-column: 4; grid-row: 1; margin-bottom: 0; }
+      #programContainer .repeat .lb-instruction-delete { grid-column: 5; }
+    }
+    .lb-button, .lb-menu-back, .welcome-select, .welcome-tools .welcome-button { min-height: 44px; }
+    .game-navigation .audioToggleButton { min-width: 44px; }
+    #clearButton { min-height: 44px; min-width: 44px; }
+    .game-board-header { height: auto; min-height: 44px; flex-basis: auto; }
+    .game-run, .game-reset { min-height: 48px; }
+    .game-reset { min-width: 44px; }
+    .welcome-select { font-size: 16px; }
+    #instructionsContainer .lb-instruction-row { min-height: 48px; }
+  }
 }

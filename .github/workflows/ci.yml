@@ -38,6 +38,15 @@ jobs:
       - name: Test
         run: node --test tests/*.test.mjs
 
+      - name: Install browser test engines and Microsoft Edge
+        run: npx playwright install --with-deps chromium webkit firefox msedge
+
+      - name: Test responsive layouts and touch editing
+        run: npm run test:browser
+
+      - name: Capture and verify all screens across viewport sizes
+        run: npm run test:layouts
+
       - name: Build offline bundle
         run: npm run build
 
