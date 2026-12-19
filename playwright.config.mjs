@@ -28,7 +28,9 @@ export default defineConfig({
   webServer: {
     // Vite 8.4 locks a project to one dev process by default. Tests use their
     // own fixed port so they can run alongside the developer's usual server.
-    command: 'npm run dev -- --host 127.0.0.1 --port 4175 --strictPort --bypass-lock',
+    command: 'npm run dev:web -- --host 127.0.0.1 --port 4175 --strictPort --bypass-lock',
+    // Exercise the live menu layout without picking up a developer's real feedback form.
+    env: { VITE_FEEDBACK_URL: 'https://form.taxi/s/playwright' },
     url: 'http://127.0.0.1:4175',
     reuseExistingServer: !process.env.CI,
   },

@@ -108,6 +108,42 @@ For deployment to a web server, run `npm run build:web` and serve `dist-web/`.
 This build uses separate JavaScript and CSS assets and is intended to be served
 over HTTP(S).
 
+### Teacher feedback on the website
+
+The welcome screen can offer a feedback form in all five interface languages.
+It sends a message and an optional reply address directly to [Form.taxi](https://docs.form.taxi/en/form-setup)
+when the teacher selects **Send feedback**. The game never saves drafts on the
+device. Messages stay in the form after an error and clear on success or close.
+
+1. Create a form connection in Form.taxi and enable email notifications. Check
+   the recipient and use **Submissions** to review messages and spam.
+2. In [Spam Shield](https://docs.form.taxi/en/spam-protection), enable the
+   spam filter and the `_gotcha` honeypot. Allow every hostname serving the
+   website, including both `lightbot.lu` and `www.lightbot.lu` for the main site.
+3. Review the [privacy settings](https://docs.form.taxi/en/privacy), set the
+   submission retention period to 30 days and include the provider in your
+   site's privacy notice. Form.taxi also records IP addresses and browser details.
+4. Put the **public form endpoint** in the Git-ignored `.env.web.local` at
+   the repository root, or set it in the web build environment.
+
+   ```dotenv
+   VITE_FEEDBACK_URL=https://form.taxi/s/YOUR_FORM_CODE
+   ```
+
+   Replace `YOUR_FORM_CODE` with the code from the panel. Never put an API key
+   in this file. Vite embeds the public URL in the website JavaScript.
+5. Run `npm run build:web` after any configuration change and deploy the
+   contents of `dist-web/`. A build without the endpoint hides the feedback link.
+
+`npm run dev:web` uses the configured endpoint. Without one it shows a preview
+with sending disabled. Local submissions may be filtered as spam if the local
+hostname is outside the allowlist. Browser tests use a test URL and intercept
+submissions. The regular `npm run dev` and the offline release built with
+`npm run build` omit the feature. The web-only source, including translations,
+lives in `src/web/`.
+
+### Media and caching
+
 Music is loaded only when the player enables sound. Muted navigation remembers
 the selected track without loading it. The MP3 filenames include the first 12
 hexadecimal characters of their SHA-256 hash; replacing a track requires renaming

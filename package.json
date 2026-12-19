@@ -10,8 +10,9 @@
   "license": "MIT",
   "scripts": {
     "dev": "vite",
+    "dev:web": "vite --mode web",
     "build": "vite build --config vite.offline.config.mjs",
-    "build:web": "vite build --outDir dist-web",
+    "build:web": "vite build --mode web --outDir dist-web",
     "preview": "vite preview",
     "clean": "rimraf dist dist-web",
     "lint": "eslint .",

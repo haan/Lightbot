@@ -43,6 +43,13 @@ async function boot() {
   // Start the render/update loop and then apply the initial route.
   initCanvasView(app);
   initHistory(app);
+
+  // Keep the optional web feature out of the offline bundle and off the game's startup path.
+  if (import.meta.env.MODE === "web" && (import.meta.env.DEV || import.meta.env.VITE_FEEDBACK_URL)) {
+    import("./web/feedback.js")
+      .then(({ initFeedback }) => initFeedback(app.ui.dialogs))
+      .catch(error => console.error("Could not load teacher feedback:", error));
+  }
 }
 
 runWhenDomReady(function () {

@@ -1,0 +1,42 @@
+<button type="button" class="feedback-link" aria-haspopup="dialog" aria-controls="feedbackDialog">
+  <span data-i18n="feedback:invite"></span>
+  <span data-i18n="feedback:action"></span>
+</button>
+
+<dialog id="feedbackDialog" class="lb-dialog" aria-labelledby="feedbackTitle">
+  <div class="lb-dialog-box">
+    <header>
+      <h3 id="feedbackTitle" data-i18n="feedback:title"></h3>
+      <button type="button" class="feedback-close" data-close>
+        <span aria-hidden="true">×</span>
+        <span class="sr-only" data-i18n="feedback:close"></span>
+      </button>
+    </header>
+    <form method="post" autocomplete="off">
+      <p class="feedback-notice" data-i18n="feedback:preview" hidden></p>
+      <label for="feedbackMessage" data-i18n="feedback:question"></label>
+      <textarea id="feedbackMessage" name="message" rows="4" required maxlength="10000"
+        dir="auto" aria-describedby="feedbackReminder" autofocus></textarea>
+      <p id="feedbackReminder" data-i18n="feedback:reminder"></p>
+
+      <label for="feedbackEmail" data-i18n="feedback:email"></label>
+      <input id="feedbackEmail" type="email" name="email" maxlength="254" />
+      <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" hidden />
+      <p role="alert" data-i18n="feedback:error" hidden></p>
+
+      <div class="lb-dialog-actions">
+        <button type="button" class="lb-button" data-close data-i18n="feedback:cancel"></button>
+        <button type="submit" class="lb-button feedback-send">
+          <span data-i18n="feedback:send"></span>
+          <span data-i18n="feedback:sending" hidden></span>
+        </button>
+      </div>
+    </form>
+    <div class="feedback-success" hidden>
+      <p role="status" tabindex="-1" data-i18n="feedback:thanks"></p>
+      <div class="lb-dialog-actions">
+        <button type="button" class="lb-button" data-close data-i18n="feedback:close"></button>
+      </div>
+    </div>
+  </div>
+</dialog>
