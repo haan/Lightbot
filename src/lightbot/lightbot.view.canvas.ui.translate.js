@@ -26,13 +26,13 @@ var TRANSLATION_RESOURCES = {
   },
 };
 
-function applyTranslations() {
-  document.querySelectorAll("[data-i18n]").forEach(function (element) {
+export function applyTranslations(root = document) {
+  root.querySelectorAll("[data-i18n]").forEach(function (element) {
     var key = element.getAttribute("data-i18n");
     element.textContent = i18next.t(key);
   });
 
-  document.querySelectorAll("[data-i18n-title]").forEach(function (element) {
+  root.querySelectorAll("[data-i18n-title]").forEach(function (element) {
     var key = element.getAttribute("data-i18n-title");
     element.setAttribute("title", i18next.t(key));
   });

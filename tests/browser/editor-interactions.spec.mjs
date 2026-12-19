@@ -56,9 +56,12 @@ test('Escape restores an instruction moved into a loop and allows the next drag'
   const saved = await page.evaluate(() => localStorage.getItem('lightbot_program_level_15'));
   const source = page.locator('#mainProgram > li > .walk');
   const body = page.locator('#mainProgram .lb-repeat-body ul');
+  // Removing Walk from above the loop shifts the loop up by one row. Its old
+  // center ends up over Light. Aim inside both the empty and filled bounds.
+  const dropPoint = { position: { x: 24, y: 8 } };
   await startMouseDrag(page, source);
-  await body.hover();
-  await expect(body.locator(':scope > li')).toHaveCount(1);
+  await body.hover(dropPoint);
+  await expect(body.locator(':scope > li > .walk')).toHaveCount(1);
   await page.keyboard.press('Escape');
   await expectIdle(page);
   await page.mouse.up();
@@ -66,7 +69,8 @@ test('Escape restores an instruction moved into a loop and allows the next drag'
   await expect(body.locator(':scope > li')).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('lightbot_program_level_15'))).toBe(saved);
   await startMouseDrag(page, source);
-  await body.hover();
+  await body.hover(dropPoint);
+  await expect(body.locator(':scope > li > .walk')).toHaveCount(1);
   await page.mouse.up();
   await expect(body.locator(':scope > li > .walk')).toHaveCount(1);
   await expectIdle(page);
