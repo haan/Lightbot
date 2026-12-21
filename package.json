@@ -20,13 +20,13 @@
     "test:layouts": "playwright test --config playwright.layouts.config.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "daisyui": "^5.8.3",
-    "eslint": "10.16.0",
-    "rimraf": "^6.1.4",
+    "eslint": "10.17.0",
+    "rimraf": "^6.1.5",
     "tailwindcss": "^4.3.4",
-    "vite": "^8.4.1",
+    "vite": "^8.4.4",
     "vite-plugin-singlefile": "^2.3.4"
   },
   "repository": {
