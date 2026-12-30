@@ -44,7 +44,7 @@
     }
   },
   "dependencies": {
-    "i18next": "^26.7.1",
+    "i18next": "^27.2.11",
     "sortablejs": "^1.15.6",
     "theme-change": "^3.0.4"
   }
